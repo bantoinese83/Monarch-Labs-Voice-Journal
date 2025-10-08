@@ -130,8 +130,19 @@ export default function AILoadingState({ className }: AILoadingStateProps) {
     Array<{ text: string; number: number }>
   >([])
   const [scrollPosition, setScrollPosition] = useState(0)
+  const [isVisible, setIsVisible] = useState(true)
   const codeContainerRef = useRef<HTMLDivElement>(null)
   const lineHeight = 28
+
+  // Pause animation when tab is not visible to prevent unnecessary loading states
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      setIsVisible(!document.hidden)
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
+  }, [])
 
   const currentSequence = TASK_SEQUENCES[sequenceIndex]
   const totalLines = currentSequence.lines.length
@@ -150,6 +161,8 @@ export default function AILoadingState({ className }: AILoadingStateProps) {
 
   // Handle line advancement
   useEffect(() => {
+    if (!isVisible) return // Don't advance if tab is not visible
+
     const advanceTimer = setInterval(() => {
       // Get the current first visible line index
       const firstVisibleLineIndex = Math.floor(scrollPosition / lineHeight)
@@ -184,6 +197,7 @@ export default function AILoadingState({ className }: AILoadingStateProps) {
     sequenceIndex,
     currentSequence.lines,
     lineHeight,
+    isVisible,
   ])
 
   // Apply scroll position

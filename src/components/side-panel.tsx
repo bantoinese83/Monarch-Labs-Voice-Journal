@@ -9,22 +9,12 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { AudioPlayer } from '@/components/ui/audio-player'
 import { ConfirmationDialog } from '@/components/ui/confirmation-dialog'
 import { EditDialog } from '@/components/ui/edit-dialog'
+import { TagDisplay } from '@/components/ui/tag-display'
 import { JournalEntry } from '@/lib/supabase'
 import { formatDate, formatTime } from '@/lib/date-utils'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/components/auth/auth-provider'
-import {
-  X,
-  Menu,
-  Search,
-  Mic,
-  Play,
-  Edit,
-  Trash2,
-  MoreVertical,
-  ChevronRight,
-  Lock,
-} from 'lucide-react'
+import { X, Menu, Edit, Trash2, ChevronRight, Lock } from 'lucide-react'
 
 interface SidePanelProps {
   entries: JournalEntry[]
@@ -68,7 +58,7 @@ export function SidePanel({
   const [actionLoading, setActionLoading] = useState<string | null>(null)
   const [isMobile, setIsMobile] = useState(false)
   const [touchStart, setTouchStart] = useState<number | null>(null)
-  const [touchEnd, setTouchEnd] = useState<number | null>(null)
+  const [, setTouchEnd] = useState<number | null>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [dragOffset, setDragOffset] = useState(0)
 
@@ -106,10 +96,12 @@ export function SidePanel({
     }
   }, [isMobile, isOpen])
 
-  // Touch gesture handling for mobile
+  // Enhanced touch gesture handling for mobile
   const handleTouchStart = useCallback(
     (e: React.TouchEvent) => {
-      if (!isMobile) return
+      if (!isMobile) {
+        return
+      }
       setTouchEnd(null)
       setTouchStart(e.targetTouches[0].clientX)
     },
@@ -118,7 +110,9 @@ export function SidePanel({
 
   const handleTouchMove = useCallback(
     (e: React.TouchEvent) => {
-      if (!isMobile || !touchStart) return
+      if (!isMobile || !touchStart) {
+        return
+      }
       const currentTouch = e.targetTouches[0].clientX
       const diff = touchStart - currentTouch
 
@@ -136,7 +130,9 @@ export function SidePanel({
   )
 
   const handleTouchEnd = useCallback(() => {
-    if (!isMobile) return
+    if (!isMobile) {
+      return
+    }
 
     if (isDragging) {
       if (isOpen && dragOffset > 100) {
@@ -179,18 +175,21 @@ export function SidePanel({
   }
 
   // Helper function for retry with exponential backoff
-  const retryWithBackoff = async (fn: () => Promise<Response>, maxRetries = 3): Promise<Response> => {
+  const retryWithBackoff = async (
+    fn: () => Promise<Response>,
+    maxRetries = 3
+  ): Promise<Response> => {
     for (let attempt = 0; attempt < maxRetries; attempt++) {
       try {
         const response = await fn()
         if (response.status !== 429) {
           return response
         }
-        
+
         if (attempt === maxRetries - 1) {
           return response // Return the 429 response on final attempt
         }
-        
+
         // Exponential backoff: wait 1s, 2s, 4s
         const delay = Math.pow(2, attempt) * 1000
         await new Promise(resolve => setTimeout(resolve, delay))
@@ -209,7 +208,7 @@ export function SidePanel({
   const handleDelete = async (entry: JournalEntry) => {
     setActionLoading(entry.id)
     try {
-      const response = await retryWithBackoff(() => 
+      const response = await retryWithBackoff(() =>
         fetch(`/api/journal?id=${entry.id}`, {
           method: 'DELETE',
         })
@@ -217,9 +216,11 @@ export function SidePanel({
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}))
-        
+
         if (response.status === 429) {
-          throw new Error('Too many requests. Please wait a moment before trying again.')
+          throw new Error(
+            'Too many requests. Please wait a moment before trying again.'
+          )
         } else if (response.status === 404) {
           throw new Error('Entry not found. It may have already been deleted.')
         } else {
@@ -232,7 +233,10 @@ export function SidePanel({
       setDeleteDialog({ isOpen: false, entry: null })
     } catch (error) {
       console.error('Error deleting entry:', error)
-      const errorMessage = error instanceof Error ? error.message : 'Failed to delete entry. Please try again.'
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : 'Failed to delete entry. Please try again.'
       alert(errorMessage)
     } finally {
       setActionLoading(null)
@@ -246,7 +250,7 @@ export function SidePanel({
   ) => {
     setActionLoading(id)
     try {
-      const response = await retryWithBackoff(() => 
+      const response = await retryWithBackoff(() =>
         fetch('/api/journal', {
           method: 'PUT',
           headers: {
@@ -258,9 +262,11 @@ export function SidePanel({
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}))
-        
+
         if (response.status === 429) {
-          throw new Error('Too many requests. Please wait a moment before trying again.')
+          throw new Error(
+            'Too many requests. Please wait a moment before trying again.'
+          )
         } else {
           throw new Error(errorData.error || 'Failed to update entry')
         }
@@ -271,7 +277,10 @@ export function SidePanel({
       setEditDialog({ isOpen: false, entry: null })
     } catch (error) {
       console.error('Error updating entry:', error)
-      const errorMessage = error instanceof Error ? error.message : 'Failed to update entry. Please try again.'
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : 'Failed to update entry. Please try again.'
       alert(errorMessage)
     } finally {
       setActionLoading(null)
@@ -289,7 +298,7 @@ export function SidePanel({
   return (
     <>
       {/* Mobile toggle button - Enhanced for better mobile UX */}
-      <div className='lg:hidden fixed top-4 right-16 z-50'>
+      <div className='lg:hidden fixed top-2 right-16 z-50 sm:top-4'>
         <Button
           onClick={togglePanel}
           variant='secondary'
@@ -297,11 +306,12 @@ export function SidePanel({
           className={cn(
             'bg-white shadow-lg border-2 border-gray-200',
             'hover:bg-gray-50 transition-all duration-200',
-            'active:scale-95 transform',
+            'active:scale-95 transform touch-manipulation',
+            'min-h-[44px] min-w-[44px]', // Ensure touch target size
             isOpen && 'bg-gray-100'
           )}
         >
-          <div className='flex items-center gap-2'>
+          <div className='flex items-center gap-1 sm:gap-2'>
             <Menu className='w-4 h-4' />
             <span className='hidden xs:inline font-mono text-xs'>
               ENTRIES ({entries.length})
@@ -336,7 +346,7 @@ export function SidePanel({
       <div
         ref={sidePanelRef}
         className={cn(
-          'fixed lg:relative top-0 right-0 h-screen lg:h-auto w-full max-w-sm sm:max-w-md lg:w-96 bg-gray-50 border-l border-b border-gray-200 shadow-xl lg:shadow-none z-40 transform transition-all duration-300 ease-out',
+          'fixed lg:relative top-0 right-0 h-screen lg:h-screen w-full max-w-sm sm:max-w-md lg:w-96 bg-gray-50 border-l border-b border-gray-200 shadow-xl lg:shadow-none z-40 transform transition-all duration-300 ease-out',
           isOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0',
           isDragging && 'transition-none',
           className
@@ -350,7 +360,7 @@ export function SidePanel({
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        <div className='flex flex-col h-full lg:h-auto'>
+        <div className='flex flex-col h-full'>
           {/* Enhanced Header - Fixed with better mobile layout */}
           <div className='flex items-center justify-between p-4 sm:p-6 border-b border-gray-200 bg-gray-50 flex-shrink-0'>
             <div className='flex-1 min-w-0'>
@@ -366,25 +376,26 @@ export function SidePanel({
               </h2>
               {isAuthenticated && (
                 <p className='text-xs text-gray-900 font-mono font-semibold'>
-                  {entries.length} ENTRIES
+                  {filteredEntries.length} ENTRIES
                 </p>
               )}
             </div>
             <div className='flex items-center gap-2 ml-2'>
               {/* Search input - Enhanced for mobile */}
-              {isAuthenticated && entries.length > 0 && (
+              {isAuthenticated && filteredEntries.length > 0 && (
                 <div className='relative'>
                   <input
                     type='text'
                     placeholder='SEARCH...'
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
-                    className='w-24 sm:w-32 px-2 py-1 text-xs sm:text-sm border border-gray-300 rounded-md bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent font-mono'
+                    className='w-24 sm:w-32 px-2 py-1 text-xs sm:text-sm border border-gray-300 rounded-md bg-white text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent font-mono touch-manipulation min-h-[44px]'
                   />
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery('')}
-                      className='absolute right-1 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1'
+                      className='absolute right-1 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 active:text-gray-800 p-1 touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center'
+                      aria-label='Clear search'
                     >
                       <X className='w-3 h-3' />
                     </button>
@@ -396,7 +407,7 @@ export function SidePanel({
                 onClick={() => setIsOpen(false)}
                 variant='ghost'
                 size='sm'
-                className='lg:hidden p-2 hover:bg-gray-200 rounded-full'
+                className='lg:hidden p-2 hover:bg-gray-200 active:bg-gray-300 rounded-full touch-manipulation min-h-[44px] min-w-[44px]'
                 aria-label='Close panel'
               >
                 <X className='w-4 h-4' />
@@ -417,7 +428,8 @@ export function SidePanel({
                   Sign In Required
                 </h3>
                 <p className='text-gray-600 mb-6'>
-                  Please sign in to view your journal entries and access your personal insights.
+                  Please sign in to view your journal entries and access your
+                  personal insights.
                 </p>
                 <Button
                   onClick={onAuthClick}
@@ -501,7 +513,7 @@ export function SidePanel({
                           size='sm'
                           onClick={() => openEditDialog(entry)}
                           disabled={actionLoading === entry.id}
-                          className='text-gray-700 hover:text-gray-900 p-2 sm:p-2 hover:bg-gray-100 rounded-full'
+                          className='text-gray-700 hover:text-gray-900 active:text-gray-900 p-2 sm:p-2 hover:bg-gray-100 active:bg-gray-200 rounded-full touch-manipulation min-h-[44px] min-w-[44px]'
                           aria-label='Edit entry'
                         >
                           <Edit className='w-3 h-3 sm:w-4 sm:h-4' />
@@ -511,7 +523,7 @@ export function SidePanel({
                           size='sm'
                           onClick={() => openDeleteDialog(entry)}
                           disabled={actionLoading === entry.id}
-                          className='text-gray-700 hover:text-red-600 p-2 sm:p-2 hover:bg-red-50 rounded-full'
+                          className='text-gray-700 hover:text-red-600 active:text-red-700 p-2 sm:p-2 hover:bg-red-50 active:bg-red-100 rounded-full touch-manipulation min-h-[44px] min-w-[44px]'
                           aria-label='Delete entry'
                         >
                           <Trash2 className='w-3 h-3 sm:w-4 sm:h-4' />
@@ -520,7 +532,7 @@ export function SidePanel({
                           variant='ghost'
                           size='sm'
                           onClick={() => toggleExpanded(entry.id)}
-                          className='text-gray-700 hover:text-gray-900 p-2 sm:p-2 hover:bg-gray-100 rounded-full text-xs sm:text-sm font-mono font-medium'
+                          className='text-gray-700 hover:text-gray-900 active:text-gray-900 p-2 sm:p-2 hover:bg-gray-100 active:bg-gray-200 rounded-full text-xs sm:text-sm font-mono font-medium touch-manipulation min-h-[44px] min-w-[44px]'
                           aria-label={
                             expandedEntryId === entry.id
                               ? 'Hide transcript'
@@ -542,21 +554,45 @@ export function SidePanel({
                       />
                     </div>
 
+                    {/* Auto-generated Tags */}
+                    <div className='mb-3 sm:mb-4'>
+                      <TagDisplay
+                        moodTags={entry.mood_tags}
+                        gratitudeTags={entry.gratitude_tags}
+                        goalTags={entry.goal_tags}
+                        themeTags={entry.theme_tags}
+                        overallSentiment={entry.overall_sentiment}
+                        compact={true}
+                        showLabels={false}
+                      />
+                    </div>
+
                     {/* Enhanced Summary with better mobile spacing */}
                     <div className='space-y-2 sm:space-y-3'>
-                      {entry.summary.map((bullet, index) => (
-                        <div
-                          key={index}
-                          className='flex items-start gap-2 sm:gap-3'
-                        >
-                          <span className='text-gray-900 mt-1 text-xs sm:text-sm font-mono font-bold'>
+                      {entry.summary && entry.summary.length > 0 ? (
+                        entry.summary.map((bullet, index) => (
+                          <div
+                            key={index}
+                            className='flex items-start gap-2 sm:gap-3'
+                          >
+                            <span className='text-gray-900 mt-1 text-xs sm:text-sm font-mono font-bold'>
+                              •
+                            </span>
+                            <p className='text-xs sm:text-sm text-gray-900 leading-relaxed font-mono font-medium'>
+                              {bullet}
+                            </p>
+                          </div>
+                        ))
+                      ) : (
+                        <div className='flex items-start gap-2 sm:gap-3'>
+                          <span className='text-gray-500 mt-1 text-xs sm:text-sm font-mono font-bold'>
                             •
                           </span>
-                          <p className='text-xs sm:text-sm text-gray-900 leading-relaxed font-mono font-medium'>
-                            {bullet}
+                          <p className='text-xs sm:text-sm text-gray-500 leading-relaxed font-mono font-medium italic'>
+                            No summary available
                           </p>
                         </div>
-                      ))}
+                      )}
                     </div>
 
                     {/* Enhanced expanded transcript for mobile */}

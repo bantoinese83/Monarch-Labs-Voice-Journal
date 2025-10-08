@@ -10,10 +10,13 @@ import { UserMenu } from '@/components/auth/user-menu'
 import { AuthModal } from '@/components/auth/auth-modal'
 import { ExportModal } from '@/components/export/export-modal'
 import { AnalyticsDashboard } from '@/components/analytics/analytics-dashboard'
+import { DailyFeed } from '@/components/daily-feed'
 import { Footer } from '@/components/footer'
 import { useJournalStore } from '@/stores/journal-store'
 import { useAppStore } from '@/stores/app-store'
 import { useAuth } from '@/components/auth/auth-provider'
+import { Card } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 import { BarChart3, Download } from 'lucide-react'
 
 // Lazy load the Feed component for better performance
@@ -51,47 +54,54 @@ export default function Home() {
         SKIP TO RECORDER
       </a>
 
-      {/* Top left corner controls - Only visible when authenticated */}
+      {/* Top left corner controls - Mobile responsive */}
       {isAuthenticated && (
-        <div className='absolute top-4 left-4 z-10 flex items-center gap-2'>
+        <div className='absolute top-2 left-2 sm:top-4 sm:left-4 z-10 flex items-center gap-1 sm:gap-2'>
           <button
             onClick={() => setShowAnalytics(!showAnalytics)}
-            className='p-2 bg-white/90 hover:bg-white border border-gray-200 rounded-md transition-colors shadow-sm'
+            className='p-1.5 sm:p-2 bg-white/90 hover:bg-white border border-gray-200 rounded-md transition-colors shadow-sm touch-manipulation'
             title={showAnalytics ? 'Hide Analytics' : 'Show Analytics'}
           >
-            <BarChart3 className='w-5 h-5 text-gray-900' />
+            <BarChart3 className='w-4 h-4 sm:w-5 sm:h-5 text-gray-900' />
           </button>
           <button
             onClick={() => setShowExportModal(true)}
-            className='p-2 bg-white/90 hover:bg-white border border-gray-200 rounded-md transition-colors shadow-sm'
+            className='p-1.5 sm:p-2 bg-white/90 hover:bg-white border border-gray-200 rounded-md transition-colors shadow-sm touch-manipulation'
             title='Export Data'
           >
-            <Download className='w-5 h-5 text-gray-900' />
+            <Download className='w-4 h-4 sm:w-5 sm:h-5 text-gray-900' />
           </button>
         </div>
       )}
 
-      {/* Top right corner user menu */}
-      <div className='absolute top-4 right-4 z-10'>
+      {/* Top right corner user menu - Mobile responsive */}
+      <div className='absolute top-2 right-2 sm:top-4 sm:right-4 z-10'>
         <UserMenu onAuthClick={() => setShowAuthModal(true)} />
       </div>
 
-      {/* Main layout with side panel and footer - Seamless design */}
-      <div className='flex-1 flex flex-col lg:flex-row min-h-0'>
-        {/* Main content area - Fixed height, no overflow */}
+      {/* Main layout with side panel and footer - Mobile-first responsive design */}
+      <div className='flex-1 flex flex-col lg:flex-row min-h-0 h-screen'>
+        {/* Main content area - Mobile optimized */}
         <div className='flex-1 flex flex-col justify-center overflow-hidden'>
-          <div className='container mx-auto px-4 py-8 h-full flex flex-col justify-center'>
-            <header className='text-center mb-8 flex-shrink-0'>
-              <h1 className='text-3xl sm:text-4xl font-bold text-gray-900 tracking-wider mb-4'>
+          <div className='container mx-auto px-3 sm:px-4 py-4 sm:py-8 h-full flex flex-col justify-center'>
+            <header className='text-center mb-4 sm:mb-8 flex-shrink-0'>
+              <h1 className='text-xl sm:text-3xl lg:text-4xl font-bold text-gray-900 tracking-wider mb-2 sm:mb-4 leading-tight'>
                 MONARCH LABS VOICE JOURNAL
               </h1>
-              <p className='text-base sm:text-lg text-gray-600 max-w-2xl mx-auto tracking-wide mb-4'>
+              <p className='text-sm sm:text-base lg:text-lg text-gray-600 max-w-2xl mx-auto tracking-wide mb-2 sm:mb-4 leading-relaxed px-2'>
                 TRANSFORM YOUR SPOKEN THOUGHTS INTO MEANINGFUL DAILY INSIGHTS
                 WITH AI-POWERED INTELLIGENCE
               </p>
             </header>
 
-            <main id='main-content' className='max-w-2xl mx-auto flex-shrink-0'>
+            {/* Daily Feed - Mobile responsive */}
+            {isAuthenticated && entries.length > 0 && (
+              <div className='mb-4 sm:mb-8 flex-shrink-0'>
+                <DailyFeed entries={entries} />
+              </div>
+            )}
+
+            <main id='main-content' className='max-w-2xl mx-auto flex-shrink-0 w-full px-2 sm:px-0'>
               <ErrorBoundary>
                 <div id='recorder'>
                   <Recorder 
@@ -104,7 +114,7 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Side panel for journal entries - Extends to footer */}
+        {/* Side panel for journal entries - Mobile responsive */}
         <ErrorBoundary>
           <Suspense
             fallback={
@@ -129,22 +139,35 @@ export default function Home() {
         </ErrorBoundary>
       </div>
 
-      {/* Analytics Dashboard - Only accessible when authenticated */}
+      {/* Analytics Dashboard - Matching Export Modal style */}
       {showAnalytics && isAuthenticated && (
-        <div className='fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4'>
-          <div className='bg-white rounded-lg shadow-xl max-w-6xl w-full max-h-[90vh] overflow-hidden'>
-            <div className='flex justify-end items-center p-4 border-b'>
-              <button
-                onClick={() => setShowAnalytics(false)}
-                className='text-gray-400 hover:text-gray-600'
-              >
-                ✕
-              </button>
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-2 sm:p-4">
+          <Card className="w-full max-w-6xl bg-white border border-gray-200 shadow-xl max-h-[95vh] sm:max-h-[90vh] overflow-hidden">
+            <div className="flex flex-col h-full">
+              {/* Header - Matching Export Modal */}
+              <div className="flex items-center justify-between p-3 sm:p-6 border-b border-gray-200 flex-shrink-0">
+                <h2 className="text-xl font-semibold text-gray-900">
+                  Analytics Dashboard
+                </h2>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowAnalytics(false)}
+                  className="text-gray-400 hover:text-gray-600 touch-manipulation"
+                  aria-label="Close analytics"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </Button>
+              </div>
+
+              {/* Content - Matching Export Modal */}
+              <div className="flex-1 overflow-y-auto max-h-[calc(95vh-140px)] sm:max-h-[calc(90vh-140px)]">
+                <AnalyticsDashboard />
+              </div>
             </div>
-            <div className='overflow-y-auto max-h-[calc(90vh-80px)]'>
-              <AnalyticsDashboard />
-            </div>
-          </div>
+          </Card>
         </div>
       )}
 

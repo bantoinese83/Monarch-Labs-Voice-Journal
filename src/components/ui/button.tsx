@@ -44,19 +44,11 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     if (asChild && children) {
       const child = children as ReactElement
       return cloneElement(child, {
-        className: cn(buttonClasses, child.props.className),
+        className: cn(buttonClasses, (child.props as any)?.className),
         disabled: disabled || isLoading,
         ref,
         ...props,
-        children: (
-          <>
-            {isLoading ? (
-              <div className='w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-2' />
-            ) : null}
-            {child.props.children}
-          </>
-        ),
-      })
+      } as any)
     }
 
     return (

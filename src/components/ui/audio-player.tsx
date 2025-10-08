@@ -30,7 +30,9 @@ export function AudioPlayer({
 
   useEffect(() => {
     const audio = audioRef.current
-    if (!audio) return
+    if (!audio) {
+      return
+    }
 
     const handleLoadedMetadata = () => {
       setDuration(audio.duration)
@@ -66,7 +68,9 @@ export function AudioPlayer({
 
   const togglePlayPause = () => {
     const audio = audioRef.current
-    if (!audio) return
+    if (!audio) {
+      return
+    }
 
     if (isPlaying) {
       audio.pause()
@@ -79,7 +83,9 @@ export function AudioPlayer({
 
   const toggleMute = () => {
     const audio = audioRef.current
-    if (!audio) return
+    if (!audio) {
+      return
+    }
 
     audio.muted = !isMuted
     setIsMuted(!isMuted)
@@ -88,7 +94,9 @@ export function AudioPlayer({
   const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newVolume = parseFloat(e.target.value)
     const audio = audioRef.current
-    if (!audio) return
+    if (!audio) {
+      return
+    }
 
     audio.volume = newVolume
     setVolume(newVolume)
@@ -98,11 +106,12 @@ export function AudioPlayer({
   const handleProgressClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const audio = audioRef.current
     const progressBar = progressRef.current
-    if (!audio || !progressBar) return
+    if (!audio || !progressBar) {
+      return
+    }
 
-    const rect = progressBar.getBoundingClientRect()
-    const clickX = e.clientX - rect.left
-    const width = rect.width
+    const { left, width } = progressBar.getBoundingClientRect()
+    const clickX = e.clientX - left
     const newTime = (clickX / width) * duration
 
     audio.currentTime = newTime
@@ -111,7 +120,9 @@ export function AudioPlayer({
 
   const resetAudio = () => {
     const audio = audioRef.current
-    if (!audio) return
+    if (!audio) {
+      return
+    }
 
     audio.currentTime = 0
     setCurrentTime(0)
@@ -143,15 +154,15 @@ export function AudioPlayer({
   return (
     <div
       className={cn(
-        'bg-white border border-gray-200 rounded-lg p-4',
+        'bg-white border border-gray-200 rounded-lg p-3 sm:p-4',
         className
       )}
     >
       <audio ref={audioRef} src={src} preload='metadata' className='hidden' />
 
-      <div className='space-y-3'>
+      <div className='space-y-2 sm:space-y-3'>
         <div className='flex items-center justify-between'>
-          <h4 className='font-medium text-gray-900 text-sm truncate'>
+          <h4 className='font-medium text-gray-900 text-xs sm:text-sm truncate'>
             {title}
           </h4>
           {isLoading && <div className='text-xs text-gray-500'>Loading...</div>}
@@ -159,11 +170,11 @@ export function AudioPlayer({
 
         {showControls && (
           <>
-            {/* Progress Bar */}
-            <div className='space-y-2'>
+            {/* Progress Bar - Mobile responsive */}
+            <div className='space-y-1 sm:space-y-2'>
               <div
                 ref={progressRef}
-                className='w-full h-2 bg-gray-200 rounded-full cursor-pointer relative group'
+                className='w-full h-1.5 sm:h-2 bg-gray-200 rounded-full cursor-pointer relative group touch-manipulation'
                 onClick={handleProgressClick}
               >
                 <div
@@ -173,10 +184,10 @@ export function AudioPlayer({
                   }}
                 />
                 <div
-                  className='absolute top-1/2 transform -translate-y-1/2 w-4 h-4 bg-gray-600 rounded-full opacity-0 group-hover:opacity-100 transition-opacity'
+                  className='absolute top-1/2 transform -translate-y-1/2 w-3 h-3 sm:w-4 sm:h-4 bg-gray-600 rounded-full opacity-0 group-hover:opacity-100 transition-opacity'
                   style={{
                     left: `${duration ? (currentTime / duration) * 100 : 0}%`,
-                    marginLeft: '-8px',
+                    marginLeft: '-6px',
                   }}
                 />
               </div>
@@ -187,43 +198,43 @@ export function AudioPlayer({
               </div>
             </div>
 
-            {/* Controls */}
-            <div className='flex items-center justify-between'>
-              <div className='flex items-center space-x-2'>
+            {/* Controls - Mobile responsive */}
+            <div className='flex items-center justify-between gap-1 sm:gap-2'>
+              <div className='flex items-center space-x-1 sm:space-x-2'>
                 <button
                   onClick={togglePlayPause}
                   disabled={isLoading}
-                  className='p-2 rounded-full bg-gray-800 hover:bg-gray-900 disabled:bg-gray-300 text-white transition-colors'
+                  className='p-1.5 sm:p-2 rounded-full bg-gray-800 hover:bg-gray-900 active:bg-gray-950 disabled:bg-gray-300 text-white transition-colors touch-manipulation'
                   aria-label={isPlaying ? 'Pause' : 'Play'}
                 >
                   {isPlaying ? (
-                    <Pause className='w-4 h-4' />
+                    <Pause className='w-3 h-3 sm:w-4 sm:h-4' />
                   ) : (
-                    <Play className='w-4 h-4 ml-0.5' />
+                    <Play className='w-3 h-3 sm:w-4 sm:h-4 ml-0.5' />
                   )}
                 </button>
 
                 <button
                   onClick={resetAudio}
                   disabled={isLoading}
-                  className='p-2 rounded-full bg-gray-100 hover:bg-gray-200 disabled:bg-gray-200 text-gray-600 transition-colors'
+                  className='p-1.5 sm:p-2 rounded-full bg-gray-100 hover:bg-gray-200 active:bg-gray-300 disabled:bg-gray-200 text-gray-600 transition-colors touch-manipulation'
                   aria-label='Reset'
                 >
-                  <RotateCcw className='w-4 h-4' />
+                  <RotateCcw className='w-3 h-3 sm:w-4 sm:h-4' />
                 </button>
               </div>
 
-              <div className='flex items-center space-x-2'>
+              <div className='flex items-center space-x-1 sm:space-x-2'>
                 <button
                   onClick={toggleMute}
                   disabled={isLoading}
-                  className='p-2 rounded-full bg-gray-100 hover:bg-gray-200 disabled:bg-gray-200 text-gray-600 transition-colors'
+                  className='p-1.5 sm:p-2 rounded-full bg-gray-100 hover:bg-gray-200 active:bg-gray-300 disabled:bg-gray-200 text-gray-600 transition-colors touch-manipulation'
                   aria-label={isMuted ? 'Unmute' : 'Mute'}
                 >
                   {isMuted ? (
-                    <VolumeX className='w-4 h-4' />
+                    <VolumeX className='w-3 h-3 sm:w-4 sm:h-4' />
                   ) : (
-                    <Volume2 className='w-4 h-4' />
+                    <Volume2 className='w-3 h-3 sm:w-4 sm:h-4' />
                   )}
                 </button>
 
@@ -236,7 +247,7 @@ export function AudioPlayer({
                     value={isMuted ? 0 : volume}
                     onChange={handleVolumeChange}
                     disabled={isLoading}
-                    className='w-16 h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer'
+                    className='w-12 sm:w-16 h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer touch-manipulation'
                   />
                 </div>
               </div>

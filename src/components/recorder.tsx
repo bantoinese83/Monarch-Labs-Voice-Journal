@@ -22,11 +22,11 @@ export function Recorder({ onUploadComplete, onAuthClick }: RecorderProps) {
   // Show loading state while checking authentication
   if (isLoading) {
     return (
-      <Card variant='elevated' className='max-w-md mx-auto p-6'>
-        <h2 className='text-xl font-semibold text-gray-900 mb-4 text-center tracking-wider'>
+      <Card variant='elevated' className='w-full max-w-md mx-auto p-4 sm:p-6'>
+        <h2 className='text-lg sm:text-xl font-semibold text-gray-900 mb-3 sm:mb-4 text-center tracking-wider'>
           MONARCH LABS VOICE JOURNAL
         </h2>
-        <AILoadingState className='py-8' />
+        <AILoadingState className='py-6 sm:py-8' />
       </Card>
     )
   }
@@ -34,26 +34,26 @@ export function Recorder({ onUploadComplete, onAuthClick }: RecorderProps) {
   // Show authentication required message if not authenticated
   if (!isAuthenticated) {
     return (
-      <Card variant='elevated' className='max-w-md mx-auto p-6'>
-        <h2 className='text-xl font-semibold text-gray-900 mb-4 text-center tracking-wider'>
+      <Card variant='elevated' className='w-full max-w-md mx-auto p-4 sm:p-6'>
+        <h2 className='text-lg sm:text-xl font-semibold text-gray-900 mb-3 sm:mb-4 text-center tracking-wider'>
           MONARCH LABS VOICE JOURNAL
         </h2>
         
-        <div className='text-center py-8'>
-          <div className='w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4'>
-            <Lock className='w-8 h-8 text-gray-400' />
+        <div className='text-center py-6 sm:py-8'>
+          <div className='w-12 h-12 sm:w-16 sm:h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4'>
+            <Lock className='w-6 h-6 sm:w-8 sm:h-8 text-gray-400' />
           </div>
           
-          <h3 className='text-lg font-semibold text-gray-900 mb-2'>
+          <h3 className='text-base sm:text-lg font-semibold text-gray-900 mb-2'>
             Authentication Required
           </h3>
-          <p className='text-gray-600 mb-6'>
+          <p className='text-sm sm:text-base text-gray-600 mb-4 sm:mb-6 px-2'>
             Please sign in to create voice journal entries and access your personal insights.
           </p>
           
           <Button
             onClick={onAuthClick}
-            className='w-full bg-gray-900 hover:bg-gray-800 text-white font-semibold py-3 px-6 rounded-lg transition-colors'
+            className='w-full bg-gray-900 hover:bg-gray-800 text-white font-semibold py-3 px-6 rounded-lg transition-colors touch-manipulation'
           >
             <User className='w-4 h-4 mr-2' />
             Sign In to Continue
@@ -64,8 +64,8 @@ export function Recorder({ onUploadComplete, onAuthClick }: RecorderProps) {
   }
 
   return (
-    <Card variant='elevated' className='max-w-md mx-auto p-6'>
-      <h2 className='text-xl font-semibold text-gray-900 mb-4 text-center tracking-wider'>
+    <Card variant='elevated' className='w-full max-w-md mx-auto p-4 sm:p-6'>
+      <h2 className='text-lg sm:text-xl font-semibold text-gray-900 mb-3 sm:mb-4 text-center tracking-wider'>
         MONARCH LABS VOICE JOURNAL
       </h2>
 

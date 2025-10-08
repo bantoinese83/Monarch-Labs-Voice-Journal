@@ -24,6 +24,9 @@ A powerful, intuitive web application that turns spoken reflections into structu
 - **🔐 User Authentication**: Secure sign-in/sign-up with Supabase Auth
 - **📊 Analytics Dashboard**: Deep insights into journaling patterns and emotional trends
 - **📤 Export Capabilities**: Export entries in multiple formats (JSON, CSV, TXT, PDF)
+- **🏷️ Auto-Tagging**: Automatic generation of mood, gratitude, goals, and theme tags
+- **📈 Advanced Analytics**: Comprehensive mood trends, tag analysis, and personalized insights
+- **🎯 Personalized Recommendations**: AI-generated suggestions for personal growth
 
 ### 🎨 User Experience
 
@@ -517,7 +520,18 @@ npm run dev
 
 ## 🆕 Recent Updates
 
-### v1.4.0 - Enhanced AI & Authentication (Latest)
+### v1.5.0 - Auto-Tagging & Advanced Analytics (Latest)
+
+- ✅ **Auto-Tagging System**: Automatic generation of #mood, #gratitude, #goals, and #themes tags
+- ✅ **Advanced Analytics**: Comprehensive mood trends, tag analysis, and personalized insights
+- ✅ **Enhanced AI Analysis**: Deeper emotional analysis with mood scoring and sentiment tracking
+- ✅ **Personalized Recommendations**: AI-generated suggestions for mood improvement and goal achievement
+- ✅ **Tag-Based Organization**: Visual tag display with filtering and categorization
+- ✅ **Mood Trend Analysis**: Daily, weekly, and monthly mood pattern tracking
+- ✅ **Writing Pattern Insights**: Analysis of journaling habits and optimal times
+- ✅ **Performance Metrics**: Detailed analytics on success rates and storage usage
+
+### v1.4.0 - Enhanced AI & Authentication
 
 - ✅ **Robust Prompt Engineering**: Implemented advanced prompt engineering practices for better AI responses
 - ✅ **User Authentication**: Complete Supabase Auth integration with sign-in/sign-up
@@ -545,7 +559,8 @@ npm run dev
 
 ### Version History
 
-- **v1.4.0** - Enhanced AI & Authentication (Latest)
+- **v1.5.0** - Auto-Tagging & Advanced Analytics (Latest)
+- **v1.4.0** - Enhanced AI & Authentication
 - **v1.3.0** - Enhanced accessibility features
 - **v1.2.0** - Industrial design aesthetic
 - **v1.1.0** - Mobile responsiveness improvements

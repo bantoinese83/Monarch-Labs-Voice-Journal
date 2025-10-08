@@ -11,6 +11,26 @@ module.exports = {
         background: 'var(--background)',
         foreground: 'var(--foreground)',
       },
+      screens: {
+        'xs': '475px',
+        'sm': '640px',
+        'md': '768px',
+        'lg': '1024px',
+        'xl': '1280px',
+        '2xl': '1536px',
+      },
+      spacing: {
+        '18': '4.5rem',
+        '88': '22rem',
+      },
+      minHeight: {
+        'screen-safe': '100vh',
+        'screen-safe-ios': 'calc(100vh - env(safe-area-inset-bottom))',
+      },
+      maxHeight: {
+        'screen-safe': '100vh',
+        'screen-safe-ios': 'calc(100vh - env(safe-area-inset-bottom))',
+      },
     },
   },
   plugins: [],

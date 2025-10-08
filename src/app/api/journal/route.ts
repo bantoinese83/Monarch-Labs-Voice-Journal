@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabase } from '@/lib/supabase'
-import { transcribeAudio, summarizeTranscript } from '@/lib/openai'
+import { transcribeAudio, summarizeTranscript, generateAutoTags, generateJournalInsights } from '@/lib/openai'
 import { logger } from '@/lib/logger'
 
 // Rate limiting store (in production, use Redis or similar)
@@ -138,6 +138,14 @@ export async function POST(request: NextRequest) {
         .trim()
     )
 
+    // Generate auto-tags
+    logger.logDebug('Generating auto-tags')
+    const autoTags = await generateAutoTags(sanitizedTranscript, sanitizedSummary)
+
+    // Generate enhanced insights
+    logger.logDebug('Generating enhanced insights')
+    const insights = await generateJournalInsights(sanitizedTranscript, sanitizedSummary)
+
     // Get or create anonymous user
     const { data: user, error: userError } = await supabase
       .from('users')
@@ -164,6 +172,18 @@ export async function POST(request: NextRequest) {
         audio_size: audioFile.size,
         audio_format: audioFile.type,
         processing_status: 'completed',
+        // Auto-tagging fields
+        mood_tags: autoTags.mood,
+        gratitude_tags: autoTags.gratitude,
+        goal_tags: autoTags.goals,
+        theme_tags: autoTags.themes,
+        overall_sentiment: autoTags.overallSentiment,
+        // Enhanced analytics fields
+        emotional_tone: insights.emotionalTone,
+        key_themes: insights.keyThemes,
+        personal_growth: insights.personalGrowth,
+        action_items: insights.actionItems,
+        mood_score: insights.moodScore,
       })
       .select()
       .single()

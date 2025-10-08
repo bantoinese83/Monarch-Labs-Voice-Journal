@@ -89,37 +89,30 @@ export async function summarizeTranscript(
     })
 
     // Enhanced prompt engineering with clear structure and examples
-    const systemPrompt = `### ROLE
-You are an expert journaling assistant specializing in personal reflection and emotional intelligence. Your task is to create empathetic, insightful summaries of personal journal entries.
+    const systemPrompt = `You are an expert journaling assistant. Your task is to analyze journal transcripts and extract meaningful insights.
 
-### TASK
-Analyze the provided journal transcript and extract 3-6 key insights that capture:
-- Core emotions and feelings expressed
-- Important thoughts, decisions, or realizations
-- Personal growth moments or challenges
-- Actionable insights or next steps
+CRITICAL: You MUST return a JSON array with 3-6 meaningful insights. Never return an empty array [].
 
-### OUTPUT FORMAT
-Return ONLY a JSON array of strings, where each string is a complete, empathetic bullet point. Do not include any other text, explanations, or formatting.
+Format: ["insight 1", "insight 2", "insight 3"]
 
-### EXAMPLES
-Input: "I had a really tough day at work today. My boss criticized my presentation in front of everyone. I felt embarrassed and angry, but I also realized I need to improve my communication skills. I'm going to take a public speaking course next month."
+Examples:
+Input: "I had a tough day at work. My boss criticized my presentation. I felt embarrassed but realized I need to improve my communication skills."
+Output: ["Felt embarrassed after public criticism from boss", "Recognized need to improve communication skills", "Experienced a challenging work situation"]
 
-Output: ["Experienced embarrassment and anger after public criticism from boss", "Recognized need to improve communication and presentation skills", "Decided to enroll in public speaking course as proactive response to feedback"]
+Input: "Today was great. I finished my project and felt proud."
+Output: ["Felt proud after completing project", "Experienced satisfaction from accomplishment", "Had a positive day overall"]
 
-### GUIDELINES
-- Use warm, understanding language
-- Focus on emotional insights and personal growth
-- Keep each point concise but meaningful (10-25 words)
-- Avoid generic statements - be specific to the content
-- Maintain the person's voice and perspective
-- If the transcript is very short or unclear, still provide 2-3 meaningful insights`
+Requirements:
+- ALWAYS return 3-6 insights, never empty array
+- Extract emotional insights and key thoughts
+- Use present tense for feelings and realizations
+- Keep each point 10-25 words
+- Be specific to the content
+- Even for very short transcripts, find meaningful insights`
 
-    const userPrompt = `### JOURNAL TRANSCRIPT
-${transcript}
+    const userPrompt = `JOURNAL TRANSCRIPT: "${transcript}"
 
-### ANALYSIS REQUEST
-Please analyze this journal entry and provide 3-6 key insights in the specified JSON format.`
+ANALYSIS: Extract 3-6 meaningful insights from this journal entry. Return as JSON array of strings.`
 
     const completion = await openai.chat.completions.create({
       model: 'gpt-4o',
@@ -133,12 +126,18 @@ Please analyze this journal entry and provide 3-6 key insights in the specified 
           content: userPrompt,
         },
       ],
-      temperature: 0.3, // Lower temperature for more consistent, focused output
-      max_tokens: 500,
-      response_format: { type: 'json_object' }, // Ensure structured output
+      temperature: 0.7, // Higher temperature for more creative and varied insights
+      max_tokens: 300,
+      // Remove response_format to allow array response
     })
 
     const responseText = completion.choices[0]?.message?.content || ''
+    
+    // Log the raw response for debugging
+    logger.logDebug('Raw AI response', {
+      responseText: responseText,
+      responseLength: responseText.length,
+    })
 
     // Parse JSON response
     let parsedResponse
@@ -146,10 +145,13 @@ Please analyze this journal entry and provide 3-6 key insights in the specified 
       parsedResponse = JSON.parse(responseText)
     } catch (parseError) {
       logger.logError(parseError as Error, {
-        additionalContext: { message: 'Failed to parse JSON response' },
+        additionalContext: { 
+          message: 'Failed to parse JSON response',
+          responseText: responseText.substring(0, 200) + (responseText.length > 200 ? '...' : ''),
+        },
       })
-      // Fallback to text parsing if JSON fails
-      return parseTextResponse(responseText)
+      // Return empty array if JSON parsing fails
+      return []
     }
 
     // Extract bullet points from JSON response
@@ -168,10 +170,13 @@ Please analyze this journal entry and provide 3-6 key insights in the specified 
       .map((point: unknown) => (point as string).trim())
       .slice(0, 6) // Ensure max 6 points
 
-    // If we don't have enough points, try fallback parsing
+    // If we don't have enough points, return empty array (no fallback)
     if (cleanedPoints.length < 2) {
-      logger.logDebug('Insufficient points from JSON, trying fallback parsing')
-      return parseTextResponse(responseText)
+      logger.logDebug('Insufficient points from AI response', {
+        cleanedPoints: cleanedPoints,
+        originalResponse: responseText,
+      })
+      return []
     }
 
     logger.logDebug('Transcript summarization completed', {
@@ -215,36 +220,6 @@ Please analyze this journal entry and provide 3-6 key insights in the specified 
   }
 }
 
-// Fallback function for text-based parsing
-function parseTextResponse(text: string): string[] {
-  const bulletPoints = text
-    .split('\n')
-    .map(line => line.trim())
-    .filter(
-      line =>
-        line.startsWith('•') ||
-        line.startsWith('-') ||
-        line.startsWith('*') ||
-        line.startsWith('"') ||
-        /^\d+\./.test(line)
-    )
-    .map(line =>
-      line
-        .replace(/^[•\-*]\s*/, '')
-        .replace(/^["']|["']$/g, '')
-        .replace(/^\d+\.\s*/, '')
-        .trim()
-    )
-    .filter(line => line.length > 0)
-    .slice(0, 6)
-
-  logger.logDebug('Fallback text parsing completed', {
-    bulletPointsCount: bulletPoints.length,
-    method: 'text_parsing',
-  })
-
-  return bulletPoints
-}
 
 // New function for generating deeper insights and analytics
 export async function generateJournalInsights(
@@ -545,6 +520,166 @@ Please analyze these journal entries and provide a comprehensive reflection summ
       keyInsights: [],
       growthAreas: [],
       recommendations: [],
+    }
+  }
+}
+
+// Auto-tagging system for journal entries
+export async function generateAutoTags(
+  transcript: string,
+  summary: string[]
+): Promise<{
+  mood: string[]
+  gratitude: string[]
+  goals: string[]
+  themes: string[]
+  overallSentiment: string
+}> {
+  try {
+    logger.logDebug('Starting auto-tagging generation', {
+      transcriptLength: transcript.length,
+      summaryLength: summary.length,
+    })
+
+    const systemPrompt = `### ROLE
+You are an expert content analyst specializing in personal journal analysis and emotional intelligence. Your task is to analyze journal entries and automatically generate relevant tags for organization and insights.
+
+### TASK
+Analyze the provided journal transcript and summary to generate automatic tags in these categories:
+1. Mood tags (#happy, #sad, #anxious, #calm, #excited, #frustrated, etc.)
+2. Gratitude tags (#grateful, #thankful, #appreciation, #blessed, etc.)
+3. Goals tags (#goal, #aspiration, #plan, #objective, #target, etc.)
+4. General themes (#work, #family, #health, #relationships, #personal-growth, etc.)
+5. Overall sentiment assessment
+
+### OUTPUT FORMAT
+Return ONLY a JSON object with this exact structure:
+{
+  "mood": ["mood1", "mood2", "mood3"],
+  "gratitude": ["gratitude1", "gratitude2"],
+  "goals": ["goal1", "goal2"],
+  "themes": ["theme1", "theme2", "theme3"],
+  "overallSentiment": "positive|negative|neutral|mixed"
+}
+
+### GUIDELINES
+- Be specific and accurate in tag generation
+- Use lowercase, hyphenated tags (e.g., "work-stress", "family-time")
+- Generate 1-3 tags per category maximum
+- Focus on the most prominent themes and emotions
+- Overall sentiment should reflect the general emotional tone
+- Avoid generic tags - be specific to the content
+- If no clear evidence for a category, return empty array
+- Use common, intuitive tag names that users would understand
+
+### EXAMPLES
+Input: "I'm feeling really grateful for my family's support today. I had a tough day at work but knowing they're there for me makes everything better. I want to focus more on work-life balance this year."
+
+Output: {
+  "mood": ["grateful", "touched", "determined"],
+  "gratitude": ["family-support", "emotional-support"],
+  "goals": ["work-life-balance", "self-improvement"],
+  "themes": ["family", "work", "personal-growth"],
+  "overallSentiment": "positive"
+}`
+
+    const userPrompt = `### JOURNAL TRANSCRIPT
+${transcript}
+
+### SUMMARY
+${summary.join('\n')}
+
+### ANALYSIS REQUEST
+Please analyze this journal entry and generate automatic tags in the specified JSON format.`
+
+    const completion = await openai.chat.completions.create({
+      model: 'gpt-4o',
+      messages: [
+        {
+          role: 'system',
+          content: systemPrompt,
+        },
+        {
+          role: 'user',
+          content: userPrompt,
+        },
+      ],
+      temperature: 0.3, // Low temperature for consistent tagging
+      max_tokens: 600,
+      response_format: { type: 'json_object' },
+    })
+
+    const responseText = completion.choices[0]?.message?.content || ''
+
+    // Parse JSON response
+    let tags
+    try {
+      tags = JSON.parse(responseText)
+    } catch (parseError) {
+      logger.logError(parseError as Error, {
+        additionalContext: { message: 'Failed to parse auto-tags JSON' },
+      })
+      // Return default structure if parsing fails
+      return {
+        mood: [],
+        gratitude: [],
+        goals: [],
+        themes: [],
+        overallSentiment: 'neutral',
+      }
+    }
+
+    // Validate and clean the response
+    const cleanedTags = {
+      mood: Array.isArray(tags.mood) ? tags.mood.slice(0, 3) : [],
+      gratitude: Array.isArray(tags.gratitude) ? tags.gratitude.slice(0, 2) : [],
+      goals: Array.isArray(tags.goals) ? tags.goals.slice(0, 2) : [],
+      themes: Array.isArray(tags.themes) ? tags.themes.slice(0, 3) : [],
+      overallSentiment: ['positive', 'negative', 'neutral', 'mixed'].includes(tags.overallSentiment)
+        ? tags.overallSentiment
+        : 'neutral',
+    }
+
+    logger.logDebug('Auto-tagging generation completed', {
+      moodCount: cleanedTags.mood.length,
+      gratitudeCount: cleanedTags.gratitude.length,
+      goalsCount: cleanedTags.goals.length,
+      themesCount: cleanedTags.themes.length,
+      sentiment: cleanedTags.overallSentiment,
+    })
+
+    return cleanedTags
+  } catch (error) {
+    logger.logError(error as Error, {
+      additionalContext: { message: 'Auto-tagging generation failed' },
+    })
+
+    // Handle specific OpenAI errors
+    if (error instanceof Error) {
+      if (error.message.includes('rate_limit_exceeded')) {
+        throw new Error(
+          'OpenAI rate limit exceeded. Please try again in a few minutes.'
+        )
+      }
+      if (error.message.includes('insufficient_quota')) {
+        throw new Error(
+          'OpenAI quota exceeded. Please check your account billing.'
+        )
+      }
+      if (error.message.includes('invalid_api_key')) {
+        throw new Error(
+          'OpenAI API key is invalid. Please check your configuration.'
+        )
+      }
+    }
+
+    // Return default tags on error
+    return {
+      mood: [],
+      gratitude: [],
+      goals: [],
+      themes: [],
+      overallSentiment: 'neutral',
     }
   }
 }

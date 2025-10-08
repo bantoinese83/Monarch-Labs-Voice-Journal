@@ -7,7 +7,35 @@ export const supabase = createClient(
   env?.NEXT_PUBLIC_SUPABASE_ANON_KEY || '',
   {
     auth: {
-      persistSession: false, // Disable session persistence for anonymous users
+      persistSession: true, // Enable session persistence
+      storage: typeof window !== 'undefined' ? {
+        getItem: (key: string) => {
+          if (typeof document === 'undefined') return null
+          // Try cookies first, then localStorage as fallback
+          const cookies = document.cookie.split('; ').reduce((acc, cookie) => {
+            const [k, v] = cookie.split('=')
+            acc[k] = v
+            return acc
+          }, {} as Record<string, string>)
+          return cookies[key] || localStorage.getItem(key)
+        },
+        setItem: (key: string, value: string) => {
+          if (typeof document === 'undefined') return
+          const maxAge = 100 * 365 * 24 * 60 * 60 // 100 years
+          // Set both cookie and localStorage for better cross-tab sync
+          document.cookie = `${key}=${value}; path=/; max-age=${maxAge}; SameSite=Lax; secure`
+          localStorage.setItem(key, value)
+        },
+        removeItem: (key: string) => {
+          if (typeof document === 'undefined') return
+          const expires = new Date(0).toUTCString()
+          // Remove from both cookie and localStorage
+          document.cookie = `${key}=; path=/; expires=${expires}; SameSite=Lax; secure`
+          localStorage.removeItem(key)
+        }
+      } : undefined,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
     },
     global: {
       headers: {
@@ -63,4 +91,16 @@ export type JournalEntry = {
   audio_format?: string
   processing_status?: string
   audio_files?: AudioFile[]
+  // Auto-tagging fields
+  mood_tags?: string[]
+  gratitude_tags?: string[]
+  goal_tags?: string[]
+  theme_tags?: string[]
+  overall_sentiment?: string
+  // Enhanced analytics fields
+  emotional_tone?: string
+  key_themes?: string[]
+  personal_growth?: string[]
+  action_items?: string[]
+  mood_score?: number
 }

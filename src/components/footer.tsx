@@ -50,32 +50,32 @@ export function Footer({ className = '' }: FooterProps) {
 
   return (
     <footer className={`bg-white border-t border-gray-200 ${className}`}>
-      {/* Main Footer Content */}
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        {/* Top Section */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-          {/* Brand Section */}
-          <div className="space-y-4">
+      {/* Main Footer Content - Mobile responsive */}
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
+        {/* Top Section - Mobile responsive grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mb-6 sm:mb-8">
+          {/* Brand Section - Mobile responsive */}
+          <div className="space-y-3 sm:space-y-4 sm:col-span-2 lg:col-span-1">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-gray-900 rounded flex items-center justify-center">
-                <Zap className="w-5 h-5 text-white" />
+              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gray-900 rounded flex items-center justify-center">
+                <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </div>
-              <h3 className="text-lg font-bold text-gray-900 tracking-wider">
+              <h3 className="text-base sm:text-lg font-bold text-gray-900 tracking-wider">
                 MONARCH LABS
               </h3>
             </div>
-            <p className="text-sm text-gray-600 leading-relaxed max-w-xs">
+            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-xs">
               TRANSFORMING SPOKEN THOUGHTS INTO MEANINGFUL INSIGHTS WITH 
               CUTTING-EDGE AI TECHNOLOGY
             </p>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 sm:gap-4">
               {socialLinks.map((link) => (
                 <Button
                   key={link.name}
                   variant="ghost"
                   size="sm"
                   asChild
-                  className="p-2 hover:bg-gray-100"
+                  className="p-1.5 sm:p-2 hover:bg-gray-100 touch-manipulation"
                 >
                   <a
                     href={link.href}
@@ -84,30 +84,30 @@ export function Footer({ className = '' }: FooterProps) {
                     className="text-gray-600 hover:text-gray-900"
                     aria-label={link.name}
                   >
-                    <link.icon className="w-4 h-4" />
+                    <link.icon className="w-3 h-3 sm:w-4 sm:h-4" />
                   </a>
                 </Button>
               ))}
             </div>
           </div>
 
-          {/* Quick Links */}
-          <div className="space-y-4">
-            <h4 className="text-sm font-bold text-gray-900 tracking-wider">
+          {/* Quick Links - Mobile responsive */}
+          <div className="space-y-3 sm:space-y-4">
+            <h4 className="text-xs sm:text-sm font-bold text-gray-900 tracking-wider">
               QUICK LINKS
             </h4>
-            <ul className="space-y-2">
+            <ul className="space-y-1 sm:space-y-2">
               {quickLinks.map((link) => (
                 <li key={link.name}>
                   <Button
                     variant="ghost"
                     size="sm"
                     asChild
-                    className="p-0 h-auto text-sm text-gray-600 hover:text-gray-900 justify-start"
+                    className="p-0 h-auto text-xs sm:text-sm text-gray-600 hover:text-gray-900 justify-start touch-manipulation"
                   >
-                    <a href={link.href} className="flex items-center gap-2">
-                      <link.icon className="w-3 h-3" />
-                      {link.name}
+                    <a href={link.href} className="flex items-center gap-1 sm:gap-2">
+                      <link.icon className="w-3 h-3 flex-shrink-0" />
+                      <span className="truncate">{link.name}</span>
                     </a>
                   </Button>
                 </li>
@@ -115,16 +115,16 @@ export function Footer({ className = '' }: FooterProps) {
             </ul>
           </div>
 
-          {/* Features */}
-          <div className="space-y-4">
-            <h4 className="text-sm font-bold text-gray-900 tracking-wider">
+          {/* Features - Mobile responsive */}
+          <div className="space-y-3 sm:space-y-4">
+            <h4 className="text-xs sm:text-sm font-bold text-gray-900 tracking-wider">
               FEATURES
             </h4>
-            <div className="grid grid-cols-2 gap-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
               {features.map((feature, index) => (
                 <span
                   key={index}
-                  className="text-xs text-gray-600 bg-gray-50 px-2 py-1 rounded border"
+                  className="text-xs text-gray-600 bg-gray-50 px-2 py-1 rounded border text-center sm:text-left"
                 >
                   {feature}
                 </span>
@@ -133,12 +133,12 @@ export function Footer({ className = '' }: FooterProps) {
           </div>
         </div>
 
-        {/* Expandable Technical Info */}
+        {/* Expandable Technical Info - Mobile responsive */}
         <Card className="bg-gray-50 border-gray-200">
           <Button
             variant="ghost"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="w-full justify-between p-4 text-sm font-medium text-gray-700 hover:bg-gray-100"
+            className="w-full justify-between p-3 sm:p-4 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-100 touch-manipulation"
           >
             <span>TECHNICAL SPECIFICATIONS</span>
             {isExpanded ? (
@@ -149,8 +149,8 @@ export function Footer({ className = '' }: FooterProps) {
           </Button>
           
           {isExpanded && (
-            <div className="px-4 pb-4 border-t border-gray-200">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
+            <div className="px-3 sm:px-4 pb-3 sm:pb-4 border-t border-gray-200">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 pt-3 sm:pt-4">
                 <div>
                   <h5 className="text-xs font-bold text-gray-900 mb-2 tracking-wider">
                     AUDIO PROCESSING
@@ -173,7 +173,7 @@ export function Footer({ className = '' }: FooterProps) {
                     <li>• MULTI-LANGUAGE SUPPORT</li>
                   </ul>
                 </div>
-                <div>
+                <div className="sm:col-span-2 lg:col-span-1">
                   <h5 className="text-xs font-bold text-gray-900 mb-2 tracking-wider">
                     SECURITY & PRIVACY
                   </h5>
@@ -189,18 +189,18 @@ export function Footer({ className = '' }: FooterProps) {
           )}
         </Card>
 
-        {/* Bottom Section */}
-        <div className="mt-8 pt-6 border-t border-gray-200">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <div className="text-xs text-gray-500">
+        {/* Bottom Section - Mobile responsive */}
+        <div className="mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-gray-200">
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4">
+            <div className="text-xs text-gray-500 text-center sm:text-left">
               © {currentYear} MONARCH LABS. ALL RIGHTS RESERVED.
             </div>
-            <div className="flex items-center gap-6 text-xs text-gray-500">
+            <div className="flex items-center gap-3 sm:gap-6 text-xs text-gray-500">
               <span>VERSION 1.0.0</span>
-              <span>•</span>
-              <span>BUILD {process.env.NEXT_PUBLIC_BUILD_ID || 'DEV'}</span>
-              <span>•</span>
-              <span>STATUS: OPERATIONAL</span>
+              <span className="hidden sm:inline">•</span>
+              <span className="hidden sm:inline">BUILD {process.env.NEXT_PUBLIC_BUILD_ID || 'DEV'}</span>
+              <span className="hidden sm:inline">•</span>
+              <span className="hidden sm:inline">STATUS: OPERATIONAL</span>
             </div>
           </div>
         </div>

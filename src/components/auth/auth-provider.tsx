@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, ReactNode } from 'react'
 import { useAuthStore } from '@/stores/auth-store'
 import { supabase } from '@/lib/supabase'
 import { errorLogger, ErrorType, ErrorSeverity } from '@/lib/error-logger'
+import { useCrossTabSync } from '@/hooks/use-cross-tab-sync'
 import { User } from '@supabase/supabase-js'
 
 interface AuthContextType {
@@ -28,14 +29,20 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
   const authStore = useAuthStore()
   const { refreshUser, clearError, setUnauthenticated } = authStore
+  
+  // Enable cross-tab synchronization
+  useCrossTabSync()
 
   useEffect(() => {
     let isInitialized = false
+    let isInitializing = false
 
     // Initialize auth state
     const initializeAuth = async () => {
-      if (isInitialized) return
-      isInitialized = true
+      if (isInitialized || isInitializing) {
+        return
+      }
+      isInitializing = true
 
       try {
         // Check for existing session
@@ -48,6 +55,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           // No session, user is not authenticated
           setUnauthenticated()
         }
+        isInitialized = true
       } catch (error) {
         errorLogger.logError(
           errorLogger.createError(
@@ -59,6 +67,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
         )
         // Set unauthenticated state on error
         setUnauthenticated()
+        isInitialized = true
+      } finally {
+        isInitializing = false
       }
     }
 
@@ -67,13 +78,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
     // Listen for auth state changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
+        // Prevent multiple simultaneous auth state changes
+        if (isInitializing) {
+          return
+        }
+        
         try {
           if (event === 'SIGNED_IN' && session?.user) {
             await refreshUser()
           } else if (event === 'SIGNED_OUT') {
             // User signed out, set unauthenticated state
             setUnauthenticated()
-          } else if (event === 'TOKEN_REFRESHED' && session?.user) {
+          } else if (event === 'TOKEN_REFRESHED' && session?.user && !isInitializing) {
+            // Only refresh if we're not already initializing
             await refreshUser()
           }
         } catch (error) {
