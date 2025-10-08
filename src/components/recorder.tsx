@@ -16,7 +16,7 @@ interface RecorderProps {
 
 export function Recorder({ onUploadComplete, onAuthClick }: RecorderProps) {
   const { isAuthenticated, isLoading } = useAuth()
-  const { isRecording, isProcessing, error, startRecording, stopRecording } =
+  const { isRecording, isProcessing, recordingTime, error, startRecording, stopRecording } =
     useAudioRecorder(onUploadComplete)
 
   // Show loading state while checking authentication
@@ -89,6 +89,7 @@ export function Recorder({ onUploadComplete, onAuthClick }: RecorderProps) {
           onStart={startRecording}
           onStop={stopRecording}
           isRecording={isRecording}
+          recordingTime={recordingTime}
           disabled={isProcessing}
         />
       )}

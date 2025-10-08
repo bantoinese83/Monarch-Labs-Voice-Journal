@@ -17,11 +17,11 @@ interface UseAudioRecorderReturn extends UseAudioRecorderState {
 
 /**
  * Custom hook for managing audio recording functionality
- * @param onUploadComplete - Callback when upload is complete
+ * @param onUploadComplete - Callback when upload is complete, receives the created entry
  * @returns Audio recording state and control functions
  */
 export function useAudioRecorder(
-  onUploadComplete: () => void
+  onUploadComplete: (entry?: any) => void
 ): UseAudioRecorderReturn {
   const [state, setState] = useState<UseAudioRecorderState>({
     isRecording: false,
@@ -67,8 +67,11 @@ export function useAudioRecorder(
           throw new Error(errorData.error || 'Upload failed')
         }
 
-        logger.logInfo('Audio uploaded successfully')
-        onUploadComplete()
+        const result = await response.json()
+        logger.logInfo('Audio uploaded successfully', { entryId: result.entry?.id })
+        
+        // Call the upload complete callback with the new entry
+        onUploadComplete(result.entry)
       } catch (err) {
         const errorMessage =
           err instanceof Error ? err.message : 'Upload failed'

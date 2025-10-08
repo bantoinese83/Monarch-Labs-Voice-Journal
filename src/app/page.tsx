@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, Suspense, lazy, useEffect } from 'react'
+import { useState, Suspense, lazy, useEffect, useRef } from 'react'
 import { Recorder } from '@/components/recorder'
 import { SidePanel } from '@/components/side-panel'
 import { ErrorBoundary } from '@/components/error-boundary'
@@ -34,8 +34,17 @@ export default function Home() {
   const { sidebarOpen, setSidebarOpen } = useAppStore()
   const { isAuthenticated } = useAuth()
 
-  const handleUploadComplete = () => {
-    setRefreshTrigger(prev => prev + 1)
+  const handleUploadComplete = (newEntry?: any) => {
+    // Add the new entry to the store immediately for instant UI update
+    if (newEntry) {
+      const { addEntry } = useJournalStore.getState()
+      addEntry(newEntry)
+    }
+    // Also trigger a refresh to ensure we have the latest data
+    // Use a small delay to let the immediate update render first
+    setTimeout(() => {
+      setRefreshTrigger(prev => prev + 1)
+    }, 100)
   }
 
   return (
@@ -204,8 +213,8 @@ function FeedWithSidePanel({
     entries: JournalEntry[]
   }>('/api/journal', {}, [refreshTrigger])
 
-  const { setEntries } = useJournalStore()
-  const entries = data?.entries || []
+  const { entries, setEntries, refreshEntries } = useJournalStore()
+  const prevRefreshTrigger = useRef(0)
 
   // Sync fetched data with journal store for export and analytics
   useEffect(() => {
@@ -213,6 +222,15 @@ function FeedWithSidePanel({
       setEntries(data.entries)
     }
   }, [data?.entries, setEntries])
+
+  // Force refresh when upload completes
+  useEffect(() => {
+    if (refreshTrigger > prevRefreshTrigger.current) {
+      prevRefreshTrigger.current = refreshTrigger
+      // Trigger a fresh fetch to get the latest data
+      refetch()
+    }
+  }, [refreshTrigger, refetch])
 
   return (
     <SidePanel

@@ -45,7 +45,7 @@ export function useFetch<T>(
 
   const fetchData = useCallback(async (force = false) => {
     // Don't refetch if we already have data and this isn't a forced refresh
-    if (hasInitiallyFetched.current && state.data && !force) {
+    if (hasInitiallyFetched.current && !force) {
       return
     }
 
@@ -56,7 +56,7 @@ export function useFetch<T>(
       const fetchOptions = {
         ...optionsRef.current,
         headers: {
-          'Cache-Control': 'max-age=300', // 5 minutes cache
+          'Cache-Control': force ? 'no-cache' : 'max-age=300', // No cache for forced refreshes
           ...optionsRef.current.headers,
         },
       }
@@ -73,6 +73,7 @@ export function useFetch<T>(
       logger.logDebug('Data fetched successfully', {
         url: urlRef.current,
         dataLength: Array.isArray(data) ? data.length : 1,
+        force,
       })
     } catch (err) {
       const errorMessage =
@@ -85,7 +86,7 @@ export function useFetch<T>(
       }))
       logger.logError(err as Error, { additionalContext: { message: 'Fetch failed', url: urlRef.current } })
     }
-  }, [state.data]) // Include state.data to check if we have data
+  }, []) // Remove state.data dependency to prevent infinite loops
 
   useEffect(() => {
     fetchData()

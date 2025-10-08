@@ -33,8 +33,8 @@ const REQUIRED_VARS = {
     message: 'Must be a valid JWT token starting with eyJ',
   },
   OPENAI_API_KEY: {
-    required: true,
-    pattern: /^sk-[A-Za-z0-9]+$/,
+    required: process.env.NODE_ENV === 'production',
+    pattern: /^sk-[A-Za-z0-9-_]+$/,
     message: 'Must be a valid OpenAI API key starting with sk-',
   },
   NODE_ENV: {
@@ -67,7 +67,11 @@ function validateEnvironment() {
     const value = process.env[varName]
 
     if (!value) {
-      errors.push(`❌ ${varName}: Required but not set`)
+      if (config.required) {
+        errors.push(`❌ ${varName}: Required but not set`)
+      } else {
+        console.log(`⚠️  ${varName}: Optional - not set`)
+      }
       continue
     }
 
