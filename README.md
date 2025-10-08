@@ -12,6 +12,40 @@
 
 A powerful, intuitive web application that turns spoken reflections into structured daily insights. Record voice notes, get AI-powered transcriptions and summaries, and build a searchable journal of your thoughts and experiences.
 
+## 📸 Screenshots
+
+### 🏠 Main Interface
+![Main Page - Unauthenticated](.playwright-mcp/main-page-unauthenticated.png)
+*Landing page with authentication prompt*
+
+![Main App - Authenticated](.playwright-mcp/main-app-authenticated.png)
+*Full application interface with journal entries and recording functionality*
+
+![Mobile View](.playwright-mcp/mobile-view.png)
+*Mobile-optimized interface with responsive design*
+
+### 🔐 Authentication
+![Authentication Modal](.playwright-mcp/authentication-modal.png)
+*Sign-in modal with email and password fields*
+
+![Sign Up Modal](.playwright-mcp/signup-modal.png)
+*Sign-up modal with name, email, and password fields*
+
+### 🎙️ Recording Features
+![Recording Confirmation Dialog](.playwright-mcp/recording-confirmation-dialog.png)
+*Confirmation dialog before starting voice recording*
+
+![Main Interface with Recorder](.playwright-mcp/main-interface-with-recorder.png)
+*Main interface showing the voice recording button and timer*
+
+### 📊 Analytics Dashboard
+![Analytics Dashboard](.playwright-mcp/analytics-dashboard.png)
+*Comprehensive analytics showing mood trends, writing patterns, and personalized insights*
+
+### 📤 Export Functionality
+![Export Modal](.playwright-mcp/export-modal.png)
+*Export modal with multiple format options (JSON, CSV, TXT, PDF) and configuration settings*
+
 ## ✨ Features
 
 ### 🎯 Core Functionality
