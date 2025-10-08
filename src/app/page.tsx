@@ -1,103 +1,205 @@
-import Image from "next/image";
+'use client'
+
+import { useState, Suspense, lazy, useEffect } from 'react'
+import { Recorder } from '@/components/recorder'
+import { SidePanel } from '@/components/side-panel'
+import { ErrorBoundary } from '@/components/error-boundary'
+import { useFetch } from '@/hooks/use-fetch'
+import { JournalEntry } from '@/lib/supabase'
+import { UserMenu } from '@/components/auth/user-menu'
+import { AuthModal } from '@/components/auth/auth-modal'
+import { ExportModal } from '@/components/export/export-modal'
+import { AnalyticsDashboard } from '@/components/analytics/analytics-dashboard'
+import { Footer } from '@/components/footer'
+import { useJournalStore } from '@/stores/journal-store'
+import { useAppStore } from '@/stores/app-store'
+import { useAuth } from '@/components/auth/auth-provider'
+import { BarChart3, Download } from 'lucide-react'
+
+// Lazy load the Feed component for better performance
+const Feed = lazy(() =>
+  import('@/components/feed').then(module => ({ default: module.Feed }))
+)
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [refreshTrigger, setRefreshTrigger] = useState(0)
+  const [showExportModal, setShowExportModal] = useState(false)
+  const [showAnalytics, setShowAnalytics] = useState(false)
+  const [showAuthModal, setShowAuthModal] = useState(false)
+  
+  const { entries } = useJournalStore()
+  const { sidebarOpen, setSidebarOpen } = useAppStore()
+  const { isAuthenticated } = useAuth()
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+  const handleUploadComplete = () => {
+    setRefreshTrigger(prev => prev + 1)
+  }
+
+  return (
+    <div className='min-h-screen bg-white industrial-grid flex flex-col'>
+      {/* Skip links for accessibility */}
+      <a
+        href='#main-content'
+        className='sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-black text-white px-4 py-2 border border-white z-50'
+      >
+        SKIP TO MAIN CONTENT
+      </a>
+      <a
+        href='#recorder'
+        className='sr-only focus:not-sr-only focus:absolute focus:top-16 focus:left-4 bg-black text-white px-4 py-2 border border-white z-50'
+      >
+        SKIP TO RECORDER
+      </a>
+
+      {/* Top left corner controls - Only visible when authenticated */}
+      {isAuthenticated && (
+        <div className='absolute top-4 left-4 z-10 flex items-center gap-2'>
+          <button
+            onClick={() => setShowAnalytics(!showAnalytics)}
+            className='p-2 bg-white/90 hover:bg-white border border-gray-200 rounded-md transition-colors shadow-sm'
+            title={showAnalytics ? 'Hide Analytics' : 'Show Analytics'}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            <BarChart3 className='w-5 h-5 text-gray-900' />
+          </button>
+          <button
+            onClick={() => setShowExportModal(true)}
+            className='p-2 bg-white/90 hover:bg-white border border-gray-200 rounded-md transition-colors shadow-sm'
+            title='Export Data'
           >
-            Read our docs
-          </a>
+            <Download className='w-5 h-5 text-gray-900' />
+          </button>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      )}
+
+      {/* Top right corner user menu */}
+      <div className='absolute top-4 right-4 z-10'>
+        <UserMenu onAuthClick={() => setShowAuthModal(true)} />
+      </div>
+
+      {/* Main layout with side panel and footer - Seamless design */}
+      <div className='flex-1 flex flex-col lg:flex-row min-h-0'>
+        {/* Main content area - Fixed height, no overflow */}
+        <div className='flex-1 flex flex-col justify-center overflow-hidden'>
+          <div className='container mx-auto px-4 py-8 h-full flex flex-col justify-center'>
+            <header className='text-center mb-8 flex-shrink-0'>
+              <h1 className='text-3xl sm:text-4xl font-bold text-gray-900 tracking-wider mb-4'>
+                MONARCH LABS VOICE JOURNAL
+              </h1>
+              <p className='text-base sm:text-lg text-gray-600 max-w-2xl mx-auto tracking-wide mb-4'>
+                TRANSFORM YOUR SPOKEN THOUGHTS INTO MEANINGFUL DAILY INSIGHTS
+                WITH AI-POWERED INTELLIGENCE
+              </p>
+            </header>
+
+            <main id='main-content' className='max-w-2xl mx-auto flex-shrink-0'>
+              <ErrorBoundary>
+                <div id='recorder'>
+                  <Recorder 
+                    onUploadComplete={handleUploadComplete} 
+                    onAuthClick={() => setShowAuthModal(true)}
+                  />
+                </div>
+              </ErrorBoundary>
+            </main>
+          </div>
+        </div>
+
+        {/* Side panel for journal entries - Extends to footer */}
+        <ErrorBoundary>
+          <Suspense
+            fallback={
+              <div className='hidden lg:flex flex-col w-96 border-l border-gray-200 bg-gray-50'>
+                <div className='p-6'>
+                  <div className='animate-pulse'>
+                    <div className='h-6 bg-gray-200 rounded mb-4'></div>
+                    <div className='space-y-3'>
+                      <div className='h-20 bg-gray-200 rounded'></div>
+                      <div className='h-20 bg-gray-200 rounded'></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            }
+          >
+            <FeedWithSidePanel 
+              refreshTrigger={refreshTrigger} 
+              onAuthClick={() => setShowAuthModal(true)}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      </div>
+
+      {/* Analytics Dashboard - Only accessible when authenticated */}
+      {showAnalytics && isAuthenticated && (
+        <div className='fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4'>
+          <div className='bg-white rounded-lg shadow-xl max-w-6xl w-full max-h-[90vh] overflow-hidden'>
+            <div className='flex justify-end items-center p-4 border-b'>
+              <button
+                onClick={() => setShowAnalytics(false)}
+                className='text-gray-400 hover:text-gray-600'
+              >
+                ✕
+              </button>
+            </div>
+            <div className='overflow-y-auto max-h-[calc(90vh-80px)]'>
+              <AnalyticsDashboard />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Auth Modal */}
+      <AuthModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        defaultMode="signin"
+      />
+
+      {/* Export Modal - Only accessible when authenticated */}
+      {isAuthenticated && (
+        <ExportModal
+          isOpen={showExportModal}
+          onClose={() => setShowExportModal(false)}
+        />
+      )}
+
+      {/* Footer - Seamlessly connected to side panel */}
+      <Footer />
     </div>
-  );
+  )
+}
+
+// Component that uses the side panel
+function FeedWithSidePanel({ 
+  refreshTrigger, 
+  onAuthClick 
+}: { 
+  refreshTrigger: number
+  onAuthClick: () => void
+}) {
+  const { data, loading, error, refetch, retry, retryCount } = useFetch<{
+    entries: JournalEntry[]
+  }>('/api/journal', {}, [refreshTrigger])
+
+  const { setEntries } = useJournalStore()
+  const entries = data?.entries || []
+
+  // Sync fetched data with journal store for export and analytics
+  useEffect(() => {
+    if (data?.entries) {
+      setEntries(data.entries)
+    }
+  }, [data?.entries, setEntries])
+
+  return (
+    <SidePanel
+      entries={entries}
+      loading={loading}
+      error={error}
+      onRetry={retry}
+      retryCount={retryCount}
+      onRefetch={refetch}
+      onAuthClick={onAuthClick}
+    />
+  )
 }

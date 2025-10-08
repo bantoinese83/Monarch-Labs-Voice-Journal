@@ -1,0 +1,114 @@
+{
+  "overview": {
+    "totalEntries": 1,
+    "totalAudioTime": 0,
+    "totalTranscriptLength": 112,
+    "averageEntryLength": 112,
+    "entriesThisWeek": 1,
+    "entriesThisMonth": 1,
+    "longestEntry": {
+      "id": "b680e0cd-c1bd-44da-8ba1-bb7afa4cc18b",
+      "created_at": "2025-10-08T04:02:20.406621+00:00",
+      "audio_url": "https://qgytpgmahhzmstpcfuvb.supabase.co/storage/v1/object/public/journal-audio/journal-1759896134858.webm",
+      "transcript": "Testing 1, 2, 3, testing 1, 2, 3, testing 1, 2, 3, testing 1, 2, 3. This is an edited version of the transcript.",
+      "summary": [
+        "It seems like you're trying to express a feeling of repetition or routine.",
+        "You might be in a phase of trial and error or practice, seeking to ensure things are going smoothly.",
+        "There's a sense of checking or verifying that everything is in order, perhaps indicating a cautious or careful approach."
+      ],
+      "audio_duration": null,
+      "audio_size": 318110,
+      "audio_format": "audio/webm",
+      "processing_status": "completed",
+      "updated_at": "2025-10-08T04:04:00.107287+00:00",
+      "user_id": "00000000-0000-0000-0000-000000000000",
+      "audio_files": [
+        {
+          "id": "956057ca-8b56-4cd2-92e1-10ba6672dc72",
+          "format": "webm",
+          "duration": null,
+          "file_name": "journal-1759896134858.webm",
+          "file_size": 318110,
+          "mime_type": "audio/webm"
+        }
+      ]
+    },
+    "shortestEntry": {
+      "id": "b680e0cd-c1bd-44da-8ba1-bb7afa4cc18b",
+      "created_at": "2025-10-08T04:02:20.406621+00:00",
+      "audio_url": "https://qgytpgmahhzmstpcfuvb.supabase.co/storage/v1/object/public/journal-audio/journal-1759896134858.webm",
+      "transcript": "Testing 1, 2, 3, testing 1, 2, 3, testing 1, 2, 3, testing 1, 2, 3. This is an edited version of the transcript.",
+      "summary": [
+        "It seems like you're trying to express a feeling of repetition or routine.",
+        "You might be in a phase of trial and error or practice, seeking to ensure things are going smoothly.",
+        "There's a sense of checking or verifying that everything is in order, perhaps indicating a cautious or careful approach."
+      ],
+      "audio_duration": null,
+      "audio_size": 318110,
+      "audio_format": "audio/webm",
+      "processing_status": "completed",
+      "updated_at": "2025-10-08T04:04:00.107287+00:00",
+      "user_id": "00000000-0000-0000-0000-000000000000",
+      "audio_files": [
+        {
+          "id": "956057ca-8b56-4cd2-92e1-10ba6672dc72",
+          "format": "webm",
+          "duration": null,
+          "file_name": "journal-1759896134858.webm",
+          "file_size": 318110,
+          "mime_type": "audio/webm"
+        }
+      ]
+    }
+  },
+  "trends": {
+    "dailyEntries": [
+      {
+        "date": "2025-10-08",
+        "count": 1
+      }
+    ],
+    "weeklyEntries": [
+      {
+        "week": "2025-10-05",
+        "count": 1
+      }
+    ],
+    "monthlyEntries": [
+      {
+        "month": "2025-10",
+        "count": 1
+      }
+    ],
+    "averageEntryLengthOverTime": [
+      {
+        "date": "2025-10-08",
+        "length": 112
+      }
+    ]
+  },
+  "insights": {
+    "mostActiveDay": "Wednesday",
+    "mostActiveHour": 0,
+    "averageWordsPerEntry": 24,
+    "totalWords": 24,
+    "sentimentTrend": "neutral",
+    "commonTopics": [],
+    "writingPatterns": {
+      "morningEntries": 0,
+      "afternoonEntries": 0,
+      "eveningEntries": 0,
+      "nightEntries": 1
+    }
+  },
+  "performance": {
+    "averageProcessingTime": 0,
+    "successRate": 100,
+    "errorRate": 0,
+    "storageUsage": {
+      "totalSize": 318110,
+      "averageSize": 318110,
+      "largestFile": 318110
+    }
+  }
+}
